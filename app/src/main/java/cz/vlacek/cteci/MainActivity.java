@@ -119,14 +119,21 @@ public class MainActivity extends Activity {
         if (updater != null) updater.resume();
     }
 
+    /**
+     * Zpět (tlačítko i gesto od kraje): ze hry nebo z garáže se vrátí do hlavní nabídky
+     * stejně jako tlačítko Domů. Až v hlavní nabídce aplikaci zavře.
+     */
+    private static final String BACK_JS =
+            "(function(){var h=document.getElementById('home');if(h&&!h.hidden)return 'exit';var b=Array.prototype.find.call(document.querySelectorAll('[data-a=\"home\"]'),function(e){return e.offsetParent!==null});if(b){b.click();return 'home'}return 'exit'})()";
+
     @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) {
-            web.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        web.evaluateJavascript(BACK_JS, result -> {
+            if (!"\"home\"".equals(result)) {
+                MainActivity.super.onBackPressed();
+            }
+        });
     }
 
     @Override
