@@ -9,6 +9,11 @@ obrázky, věty, krátké příběhy, garáž s vláčky a odznaky. Funguje úpl
 2. Android se zeptá, jestli povolit instalaci z prohlížeče. Povol to (jen jednou).
 3. Nainstaluj. Aplikace se objeví jako **Čtecí vláček** s ikonou lokomotivy.
 
+## Aktualizace
+
+Po spuštění se aplikace podívá na poslední Release. Když je novější, nabídne ji, stáhne a otevře instalaci.
+Poprvé je potřeba v Androidu povolit „Instalovat neznámé aplikace“ pro Čtecí vláček, potom stačí potvrdit Instalovat.
+
 ## Jak je to postavené
 
 - Celá hra je jedna webová stránka: `app/src/main/assets/www/index.html`.

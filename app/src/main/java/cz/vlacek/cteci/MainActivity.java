@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
     private static final String START = "https://" + HOST + "/assets/www/index.html";
 
     private WebView web;
+    private Updater updater;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -94,6 +95,9 @@ public class MainActivity extends Activity {
         } else {
             web.loadUrl(START);
         }
+
+        updater = new Updater(this);
+        updater.check();
     }
 
     @Override
@@ -112,6 +116,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        if (updater != null) updater.resume();
     }
 
     @SuppressWarnings("deprecation")
