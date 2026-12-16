@@ -28,6 +28,7 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "STABLE_KEY=1" >> "$GITHUB_ENV"
           else
             echo "::warning::Chybí secret SIGNING_KEYSTORE_B64, APK je podepsané ladicím klíčem (aktualizace nepůjde nainstalovat přes starou verzi)."
           fi
@@ -47,8 +48,9 @@ jobs:
           name: CteciVlacek-${{ github.run_number }}
           path: CteciVlacek.apk
 
+      # Vydává se jen se stálým klíčem, aby šly aktualizace instalovat přes starou verzi.
       - name: Vydat (jen z hlavní větve)
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.STABLE_KEY == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
