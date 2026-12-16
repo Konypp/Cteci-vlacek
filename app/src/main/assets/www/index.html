@@ -291,7 +291,7 @@ function pick(list,key,n){const m=mix(list),h=m.filter(x=>D.hard[key(x)]).slice(
 function start(mode){
  const l=D.lv-1;let q;
  if(mode==='zavod'){const sy=mix(SYL[l]()).slice(0,12);S={v:'race',mode,sy,at:-1,q:sy,i:0,good:sy.length,miss:[],st:null};$('rail').innerHTML=loco();draw();scrollTo(0,0);snd('go');return}
- if(mode==='sloz'){const own=mix(D.own).slice(0,3).map(w=>({s:w.split('-')}));q=mix([...own,...pick(W[l],x=>x.s.join(''),8-own.length)]).map(w=>{let m=w.s.map((_,i)=>i),k=0;do m=mix(m);while(m.map(i=>w.s[i]).join('')===w.s.join('')&&k++<20);return{...w,m,key:w.s.join('')}})}
+ if(mode==='sloz'){const own=mix(D.own).slice(0,3).map(w=>({s:w.split('-')}));q=mix([...own,...pick(W[l],x=>x.s.join(''),8-own.length)]).map(w=>{let m=w.s.map((_,i)=>i),k=0;do m=mix(m);while(w.s.length>2&&m.map(i=>w.s[i]).join('')===w.s.join('')&&k++<20);return{...w,m,key:w.s.join('')}})}
  if(mode==='vyber')q=pick(W[l],x=>x.s.join(''),8).map(w=>{const a=w.s.join('');return{e:w.e,a,o:mix([a,...w.d]),key:a}});
  if(mode==='veta')q=pick(V[l],x=>x[0],8).map(([t,a])=>({t,a:a?'Ano':'Ne',o:['Ano','Ne'],key:t}));
  let st=null;
