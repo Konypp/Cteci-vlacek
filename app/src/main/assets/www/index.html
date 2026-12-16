@@ -181,10 +181,12 @@ function whistle(t,d){const lp=AC.createBiquadFilter(),g=AC.createGain();lp.type
 function chug(t){const n=AC.sampleRate*.14|0,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=700;env(g,t,.13,.5);s.connect(bp).connect(g).connect(M);s.start(t)}
 const SFX={
  tap:t=>tone(620,t,.08,'triangle',.18,420),
- ok:t=>{tone(784,t,.2,'triangle',.22);tone(1047,t+.11,.35,'triangle',.22)},
- no:t=>{tone(330,t,.18,'sine',.16);tone(262,t+.15,.28,'sine',.16)},
+ ok:t=>{[[523,0,.1],[659,.1,.1],[784,.2,.1],[1047,.3,.45]].forEach(([f,o,d])=>brass(f,t+o,d,.16))},
+ no:t=>{[0,.22].forEach(o=>{buzz(t+o,.18)})},
  go:t=>{chug(t);chug(t+.2);chug(t+.4);whistle(t+.55,.4)},
  end:t=>{[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.12,.3,'triangle',.2));whistle(t+.7,.25);whistle(t+1.05,.6)}};
+function brass(f,t,d,v){const o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.linearRampToValueAtTime(2600,t+.05);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(lp).connect(g).connect(M);o.start(t);o.stop(t+d+.02)}
+function buzz(t,d){const lp=AC.createBiquadFilter(),g=AC.createGain();lp.type='lowpass';lp.frequency.value=1400;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.1,t+.01);g.gain.setValueAtTime(.1,t+d-.02);g.gain.linearRampToValueAtTime(.0001,t+d);lp.connect(g).connect(M);[110,117].forEach(f=>{const o=AC.createOscillator();o.type='square';o.frequency.value=f;o.connect(lp);o.start(t);o.stop(t+d+.02)})}
 function snd(k){if(!D.snd)return;try{audio();SFX[k](AC.currentTime+.02)}catch(e){}}
 SFX.big=t=>{SFX.end(t);whistle(t+1.8,.25);whistle(t+2.15,.25);whistle(t+2.5,.7)};
 const LV=[[0,'parní lokomotivu'],[10,'motorovou lokomotivu'],[25,'elektrickou lokomotivu'],[50,'rychlovlak'],[100,'raketový vlak']];
