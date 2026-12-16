@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
 
     /**
      * Zpět (tlačítko i gesto od kraje): ze hry nebo z garáže se vrátí do hlavní nabídky
-     * stejně jako tlačítko Domů. Až v hlavní nabídce aplikaci zavře.
+     * stejně jako tlačítko Domů. V hlavní nabídce se zeptá, jestli aplikaci ukončit.
      */
     private static final String BACK_JS =
             "(function(){var h=document.getElementById('home');if(h&&!h.hidden)return 'exit';var b=Array.prototype.find.call(document.querySelectorAll('[data-a=\"home\"]'),function(e){return e.offsetParent!==null});if(b){b.click();return 'home'}return 'exit'})()";
@@ -130,8 +130,12 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         web.evaluateJavascript(BACK_JS, result -> {
-            if (!"\"home\"".equals(result)) {
-                MainActivity.super.onBackPressed();
+            if (!"\"home\"".equals(result) && !isFinishing()) {
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                        .setMessage("Chceš ukončit Čtecí vláček?")
+                        .setPositiveButton("Ukončit", (d, w) -> finish())
+                        .setNegativeButton("Zůstat", null)
+                        .show();
             }
         });
     }
