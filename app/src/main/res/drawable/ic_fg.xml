@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- koleje -->
+    <path android:fillColor="#1D2A44" android:pathData="M24,80h60v2.5h-60z"/>
+    <!-- komín a kouř -->
+    <path android:fillColor="#FFFFFF" android:pathData="M37,33m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M43,28m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0"/>
+    <path android:fillColor="#1D2A44" android:pathData="M34,40h8v10h-8z"/>
+    <!-- kotel -->
+    <path android:fillColor="#CF2E2A" android:pathData="M30,50h28v18h-28z"/>
+    <path android:fillColor="#1D2A44" android:pathData="M26,66l4,-6v8z"/>
+    <!-- kabina -->
+    <path android:fillColor="#CF2E2A" android:pathData="M56,42h24v26h-24z"/>
+    <path android:fillColor="#1D2A44" android:pathData="M54,39h28v4h-28z"/>
+    <path android:fillColor="#D9F2F5" android:pathData="M61,47h14v9h-14z"/>
+    <path android:fillColor="#FFD23E" android:pathData="M30,56h28v3h-28z"/>
+    <!-- kola -->
+    <path android:fillColor="#1D2A44" android:pathData="M38,72m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0"/>
+    <path android:fillColor="#1D2A44" android:pathData="M70,71m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0"/>
+    <path android:fillColor="#FFD23E" android:pathData="M38,72m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0"/>
+    <path android:fillColor="#FFD23E" android:pathData="M70,71m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0"/>
+</vector>
