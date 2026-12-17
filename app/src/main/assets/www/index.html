@@ -19,6 +19,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 .wrap{max-width:820px;margin:auto;padding:22px 16px}
 .up .rd{text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lb{list-style:none;counter-reset:r;margin:6px auto 0;padding:0;max-width:300px;text-align:left}.lb li{counter-increment:r;display:flex;gap:10px;align-items:baseline;padding:5px 12px;border-radius:10px}.lb li::before{content:counter(r)'.';width:1.8em;font-weight:700}.lb li b{flex:1}.lb li small{opacity:.7}.lb li.me{background:var(--sun);color:#1d2a44}
 </style></head><body>
 
 <main id="home">
@@ -172,7 +173,7 @@ const P=[[
 const $=i=>document.getElementById(i),KEY='cteci-vlacek-1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-let D={lv:1,col:true,up:false,snd:true,log:[],ach:{},best:{},own:[],hard:{},total:0,day:'',n:0,lastStory:''},S=null,arm=0;
+let D={lv:1,col:true,up:false,snd:true,log:[],ach:{},best:{},own:[],hard:{},total:0,day:'',n:0,lastStory:'',top:{}},S=null,arm=0;
 try{Object.assign(D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -271,8 +272,12 @@ const B=[];for(let q=0;q+1<N.length;q++){const i=N[q],j=N[q+1];if(j===i+1){B.pus
 const r=[];let p=0;for(const b of B){r.push(a.slice(p,b).join(''));p=b}r.push(a.slice(p).join(''));return r}
 
 function plan(t){const W=t.split(/\s+/),Y=[];W.forEach((w,i)=>sylls(w).forEach(x=>Y.push({w:i,x})));return{W,Y}}
+function tops(lv){if(!D.top)D.top={};if(!D.top[lv])D.top[lv]=D.log.filter(x=>x.m==='zavod'&&x.l===lv&&x.t).map(x=>({t:x.t,d:x.d})).sort((a,b)=>a.t-b.t).slice(0,10);return D.top[lv]}
+function addTop(lv,t){const a=tops(lv),e={t,d:today()};a.push(e);a.sort((x,y)=>x.t-y.t);a.splice(10);return a.indexOf(e)}
+const dd=d=>{const p=d.split('-');return p[2]+'.\u00a0'+p[1]+'.'};
+function board(lv,hi){const a=tops(lv);if(!a.length)return'';return`<h3 style="margin-top:18px">Žebříček (${LVN[lv-1]})</h3><ol class="lb">${a.map((e,i)=>`<li${i===hi?' class="me"':''}><b>${fmt(e.t)}</b><small>${dd(e.d)}</small></li>`).join('')}</ol>`}
 function finish(){if(D.day!==today()){D.day=today();D.n=0}const t0=tier(D.total);D.n++;D.total++;S.v='end';S.up=tier(D.total)>t0;S.nw=WG.findIndex(w=>w[1]===D.total);
- if(S.mode==='zavod'){const b=D.best[D.lv];S.rec=!b||S.time<b;if(S.rec)D.best[D.lv]=Math.round(S.time)}
+ if(S.mode==='zavod'){const b=D.best[D.lv];S.rec=!b||S.time<b;if(S.rec)D.best[D.lv]=Math.round(S.time);S.rank=addTop(D.lv,Math.round(S.time))}
  D.log.push({d:today(),m:S.mode,l:D.lv,g:S.good,n:S.q.length,...(S.time?{t:Math.round(S.time)}:{})});if(D.log.length>1000)D.log.shift();
  S.na=AW.filter(a=>!D.ach[a[0]]&&a[4]()).map(a=>(D.ach[a[0]]=today(),a[0]));if(S.up&&D.mine)D.mine.l=tier(D.total);save();snd(S.up?'big':'end')}
 function home(){
@@ -313,9 +318,9 @@ function draw(){
  let h='';const q=S.q[S.i];
  const ask=t=>`<p class="ask">${esc(t)}</p>`;
  if(S.v==='race'){
-  h=`${ask(S.at<0?'Přečti nahlas všechny slabiky co nejrychleji. Po každé slabice klepni na Další.':'Čti a klepej!')}<p class="timer" id="tm">${fmt(S.at<0?0:Date.now()-S.t0)}</p><div class="syl rd">${S.sy.map((s,i)=>`<span class="${i<S.at?'done':i===S.at?'cur':''}">${esc(s)}</span>`).join('')}</div><div class="act"><button class="go big" data-a="${S.at<0?'rgo':'rnext'}">${S.at<0?'Start':'Další'}</button></div>${D.best[D.lv]?`<p class="small" style="margin-top:12px">Rekord (${LVN[D.lv-1]}): ${fmt(D.best[D.lv])}</p>`:''}`;
+  h=`${ask(S.at<0?'Přečti nahlas všechny slabiky co nejrychleji. Po každé slabice klepni na Další.':'Čti a klepej!')}<p class="timer" id="tm">${fmt(S.at<0?0:Date.now()-S.t0)}</p><div class="syl rd">${S.sy.map((s,i)=>`<span class="${i<S.at?'done':i===S.at?'cur':''}">${esc(s)}</span>`).join('')}</div><div class="act"><button class="go big" data-a="${S.at<0?'rgo':'rnext'}">${S.at<0?'Start':'Další'}</button></div>${D.best[D.lv]?`<p class="small" style="margin-top:12px">Rekord (${LVN[D.lv-1]}): ${fmt(D.best[D.lv])}</p>`:''}${S.at<0?board(D.lv,-1):''}`;
  }else if(S.v==='end'){
-  h=`<div class="end">${S.up?`<h2>Nová lokomotiva!</h2>${LOCO[tier(D.total)]}<p>Teď máš ${LV[tier(D.total)][1]}. Najdeš ji v garáži.</p><hr style="border:0;margin:14px">`:''}${S.na&&S.na.length?`<h2>${S.na.length>1?'Nové úspěchy!':'Nový úspěch!'}</h2>${S.na.map(id=>{const a=AW.find(x=>x[0]===id);return`<p style="font-size:22px"><span style="font-size:44px">${a[1]}</span><br><b>${a[2]}</b></p>`}).join('')}<hr style="border:0;margin:14px">`:''}${S.nw>0?`<h2>Nový vagon v garáži!</h2>${WG[S.nw][2]()}<p>${WG[S.nw][0]}</p><hr style="border:0;margin:14px">`:''}<h2>${S.good===S.q.length?'Skvělá jízda!':'Dojeli jsme!'}</h2>${wagon(D.n-1)}<p>Máš nový vagon. ${S.mode==='zavod'?`Čas: <b>${fmt(S.time)}</b>.${S.rec?' Nový rekord!':''}`:`Napoprvé správně: ${S.good}&nbsp;z&nbsp;${S.q.length}.`}</p>${S.miss.length?`<h3 style="margin-top:18px">Přečti si ještě jednou</h3>${S.miss.map(t=>`<p class="rd" style="font-size:24px">${esc(t)}</p>`).join('')}`:''}<div class="act" style="margin-top:20px"><button class="go" data-a="start" data-v="${S.mode}">Jet znovu</button><button data-a="home">Domů</button></div></div>`;
+  h=`<div class="end">${S.up?`<h2>Nová lokomotiva!</h2>${LOCO[tier(D.total)]}<p>Teď máš ${LV[tier(D.total)][1]}. Najdeš ji v garáži.</p><hr style="border:0;margin:14px">`:''}${S.na&&S.na.length?`<h2>${S.na.length>1?'Nové úspěchy!':'Nový úspěch!'}</h2>${S.na.map(id=>{const a=AW.find(x=>x[0]===id);return`<p style="font-size:22px"><span style="font-size:44px">${a[1]}</span><br><b>${a[2]}</b></p>`}).join('')}<hr style="border:0;margin:14px">`:''}${S.nw>0?`<h2>Nový vagon v garáži!</h2>${WG[S.nw][2]()}<p>${WG[S.nw][0]}</p><hr style="border:0;margin:14px">`:''}<h2>${S.good===S.q.length?'Skvělá jízda!':'Dojeli jsme!'}</h2>${wagon(D.n-1)}<p>Máš nový vagon. ${S.mode==='zavod'?`Čas: <b>${fmt(S.time)}</b>.${S.rec?' Nový rekord!':S.rank>=0?` ${S.rank+1}. místo v žebříčku.`:''}`:`Napoprvé správně: ${S.good}&nbsp;z&nbsp;${S.q.length}.`}</p>${S.mode==='zavod'?board(D.lv,S.rank):''}${S.miss.length?`<h3 style="margin-top:18px">Přečti si ještě jednou</h3>${S.miss.map(t=>`<p class="rd" style="font-size:24px">${esc(t)}</p>`).join('')}`:''}<div class="act" style="margin-top:20px"><button class="go" data-a="start" data-v="${S.mode}">Jet znovu</button><button data-a="home">Domů</button></div></div>`;
  }else if(S.st&&S.st.at<S.st.t.length){
   const a=S.st.at;
   h=`<h2 class="rd">${esc(S.st.n)}</h2>${ask('Čti příběh nahlas, větu po větě.')}<div class="story rd">${S.st.t.map((t,i)=>`<p class="${i===a?'now':i>a?'wait':''}"${i>a?' aria-hidden="true"':''}>${i===a?(()=>{const{W,Y}=plan(t);return W.map((w,k)=>Y.filter(y=>y.w===k).map((y,j)=>{const c=D.col?'s'+(j%2+1):'';return`<span class="${c}">${esc(y.x)}</span>`}).join('')).join(' ')})():esc(t)}</p>`).join('')}</div><div class="act"><button class="go" data-a="line">${a<S.st.t.length-1?'Další věta':'Mám přečteno'}</button></div>`;
@@ -345,7 +350,7 @@ const A={
  gdel(v){const m=mine();m.c.splice(+v,1);D.mine=m;save();snd('tap');garage()},
  gclr(){const m=mine();m.c=[];D.mine=m;save();garage()},
  gdef(){D.mine=null;save();garage()},
- reset(){if(!arm){arm=1;$('reset').textContent='Opravdu smazat? Klepněte znovu';setTimeout(()=>{arm=0;$('reset').textContent='Smazat postup'},4000);return}D.hard={};D.total=D.n=0;D.log=[];D.ach={};D.mine=null;save();home()},
+ reset(){if(!arm){arm=1;$('reset').textContent='Opravdu smazat? Klepněte znovu';setTimeout(()=>{arm=0;$('reset').textContent='Smazat postup'},4000);return}D.hard={};D.total=D.n=0;D.log=[];D.ach={};D.top={};D.mine=null;save();home()},
  line(){S.st.at++;snd('tap');draw()},again(){S.st.at=0;draw()},
  rgo(){S.t0=Date.now();S.at=0;clearInterval(TI);TI=setInterval(()=>{const e=$('tm');if(e&&S&&S.v==='race')e.textContent=fmt(Date.now()-S.t0)},100);draw()},
  rnext(){if(S.at<0)return;S.at++;if(S.at>=S.sy.length){S.time=Date.now()-S.t0;clearInterval(TI);finish();draw();scrollTo(0,0)}else{snd('tap');draw()}},read(){S.read=false;draw()},
