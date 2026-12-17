@@ -33,3 +33,7 @@ Bez nich se APK podepíše ladicím klíčem, který se při každém sestavení
 
 Uprav `app/src/main/assets/www/index.html` a pushni do `main`. Za pár minut je nová APK v Releases.
 Odkaz na Google Fonts v souboru nahraď `fonts/fonts.css`.
+
+## Hlas
+
+Zadání pro předškoláka jsou předem nahraná v `www/zvuk/` (model XTTS-v2, hlas „Daisy Studious“, licence Coqui CPML jen pro nekomerční použití). Když nahrávka chybí, použije se hlas telefonu.
