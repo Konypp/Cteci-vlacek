@@ -39,6 +39,7 @@ body.pre .cte,body:not(.pre) .pre{display:none!important}
 .pe{display:flex;gap:8px;margin:6px 0;align-items:center}.pe input{flex:1;max-width:220px}
 .spk{margin-left:8px;padding:2px 10px;font-size:22px;vertical-align:middle}
 .opts.pre{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.pre.two{grid-template-columns:1fr 1fr}.opts.pre button{font-size:46px;min-height:92px}
+.trw{position:relative;display:flex;justify-content:center;margin:8px 0}.trw canvas{touch-action:none;background:light-dark(#fff,#16244a);border:3px solid var(--line);border-radius:18px}.tre{position:absolute;left:4px;top:4px;font-size:44px;z-index:1;pointer-events:none}
 .cnt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0;margin:10px 0}.cnt svg{width:84px;height:auto}.lv button{flex:1;padding:8px 4px}
 [aria-pressed=true]{background:var(--blue)!important;color:light-dark(#fff,#0d1a33)}
 </style>
@@ -62,6 +63,7 @@ body.pre .cte,body:not(.pre) .pre{display:none!important}
 <div class="modes">
 <button class="pre" data-a="start" data-v="hlaska"><b>🔤 První hláska</b><span>Na jakou hlásku začíná obrázek?</span></button>
 <button class="pre" data-a="start" data-v="pocitej"><b>🔢 Počítej vagonky</b><span>Kolik vagonků veze lokomotiva?</span></button>
+<button class="pre" data-a="start" data-v="obtahuj"><b>✏️ Obtahuj</b><span>Obtáhni písmeno prstem.</span></button>
 <button class="pre" data-a="start" data-v="barvy"><b>🎨 Barvy</b><span>Najdi věc se správnou barvou.</span></button>
 <button class="pre" data-a="start" data-v="nepatri"><b>🧩 Co sem nepatří?</b><span>Jeden obrázek je navíc.</span></button>
 <button class="cte" data-a="start" data-v="sloz"><b>Slož slovo</b><span>Seřaď vagony se slabikami.</span></button>
@@ -228,7 +230,7 @@ const LOCO=[`<svg viewBox="0 0 170 100"><path d="M0 76h14v6H0z" fill="#232b3d"/>
 `<svg viewBox="0 0 170 100"><path d="M0 76h14v6H0z" fill="#232b3d"/><path d="M52 28l18-14 18 14M60 14h20" fill="none" stroke="#232b3d" stroke-width="3"/><path d="M14 26h124v6H14z" fill="#4a5468"/><path d="M10 32h128l28 30v18H10z" fill="#1d64b5"/><path d="M10 58h152v5H10z" fill="#fff"/><path d="M10 63h156v17H10z" fill="#134a8a"/><path d="M20 38h20v14H20zM48 38h20v14H48zM76 38h20v14H76z" fill="#ffe9a3"/><path d="M110 38h24l18 18h-42z" fill="#bfe3ff"/><circle cx="158" cy="71" r="5" fill="#ffe9a3" stroke="#232b3d" stroke-width="2"/>${wheel(30,13)}${wheel(60,13)}${wheel(106,13)}${wheel(136,13)}</svg>`,
 `<svg viewBox="0 0 170 100"><path d="M0 72h10v6H0z" fill="#232b3d"/>${wheel(30,10)}${wheel(54,10)}${wheel(112,10)}${wheel(136,10)}<path d="M8 30h96q46 0 62 40v8H8z" fill="#f4f6fb" stroke="#232b3d" stroke-width="2"/><path d="M8 56h146q6 0 9 6H8z" fill="#cf2e2a"/><path d="M8 72h158v6H8z" fill="#8a94a8"/><path d="M16 38h76v12H16z" fill="#2b3a5c"/><path d="M108 36q26 2 40 18h-40z" fill="#2b3a5c"/></svg>`,
 `<svg viewBox="0 0 170 100"><path d="M8 38l-8 12 8 12z" fill="#ff8a1f"/><path d="M8 44l-5 6 5 6z" fill="#ffd23e"/>${wheel(30,10)}${wheel(54,10)}${wheel(112,10)}${wheel(136,10)}<path d="M30 30l10-14h26l-6 14z" fill="#ffd23e" stroke="#232b3d" stroke-width="2"/><path d="M8 30h96q46 0 62 40v8H8z" fill="#6b3fb5" stroke="#232b3d" stroke-width="2"/><path d="M8 56h146q6 0 9 6H8z" fill="#ffd23e"/><path d="M8 72h158v6H8z" fill="#3d2470"/><path d="M16 38h76v12H16z" fill="#1e1440"/><path d="M108 36q26 2 40 18h-40z" fill="#1e1440"/><g fill="#fff"><circle cx="26" cy="42" r="1.6"/><circle cx="44" cy="47" r="1.6"/><circle cx="62" cy="41" r="1.6"/><circle cx="80" cy="46" r="1.6"/><circle cx="126" cy="46" r="1.6"/></g></svg>`];
-const MN={hlaska:'První hláska',pocitej:'Počítej vagonky',barvy:'Barvy',nepatri:'Co sem nepatří?',sloz:'Slož slovo',pismena:'Slož z písmen',vyber:'Najdi slovo',veta:'Je to pravda?',pribeh:'Příběh',zavod:'Slabikový závod'};
+const MN={hlaska:'První hláska',obtahuj:'Obtahuj',pocitej:'Počítej vagonky',barvy:'Barvy',nepatri:'Co sem nepatří?',sloz:'Slož slovo',pismena:'Slož z písmen',vyber:'Najdi slovo',veta:'Je to pravda?',pribeh:'Příběh',zavod:'Slabikový závod'};
 const LVN=['Lehké','Střední','Těžké'];
 const fmt=ms=>(ms/1000).toFixed(1).replace('.',',')+'\u00a0s';
 const SYL=[()=>{const r=[];for(const c of 'mlsptvndjbkzr')for(const v of 'aeiou')r.push(c+v);return r},
@@ -247,7 +249,7 @@ const AW=[['prvni','🎫','První jízda','Dokonči první jízdu.',()=>D.total>
 ['j100','🏆','Sto jízd','Dokonči 100 jízd.',()=>D.total>=100],
 ['bez','⭐','Bez chyby','Celou jízdu napoprvé správně.',()=>perfect()>=1],
 ['bez5','🌟','Pět jízd bez chyby','Pět jízd napoprvé správně.',()=>perfect()>=5],
-['hry','🧭','Všechny trasy','Vyzkoušej všechny hry.',()=>new Set(D.log.map(x=>x.m)).size>=(PRE?4:6)],
+['hry','🧭','Všechny trasy','Vyzkoušej všechny hry.',()=>new Set(D.log.map(x=>x.m)).size>=(PRE?5:6)],
 ['zav','⏱️','Závodník','Dokonči slabikový závod.',()=>D.log.some(x=>x.m==='zavod')],
 ['zav5','⚡','Rychlé oči','Dokonči 5 slabikových závodů.',()=>D.log.filter(x=>x.m==='zavod').length>=5],
 ['pr','📖','Čtenář příběhů','Přečti 5 příběhů.',()=>D.log.filter(x=>x.m==='pribeh').length>=5],
@@ -329,9 +331,10 @@ const ABC='ABCDHJKLMNOPRSTUVZŽ';
 const COL=[['červeného','🍎🍓🚒❤️🍅🌹🍒'],['žlutého','🍌🌻🐤⭐🍋🌽🧀'],['zeleného','🐸🥒🌲🥦🍀🥝🐢'],['modrého','🐳🫐💙💧🦋👖'],['oranžového','🥕🍊🎃🦊🏀🦁']].map(([n,s])=>[n,[...s.matchAll(/\p{Extended_Pictographic}\uFE0F?/gu)].map(m=>m[0])]);
 const CAT=[['🐶','🐱','🐮','🐷','🐴','🐑','🐔','🐰'],['🍎','🍐','🍌','🍓','🍒','🍇','🍊','🍉'],['🚗','🚌','🚂','🚜','🚲','✈️','🚀','🚒'],['👕','👖','🧦','🧢','👟','🧤','👗','🧣']];
 const PM={
- hlaska:()=>mix(HL).slice(0,8).map(([e,w,a])=>({pre:1,t:`Na jakou hlásku začíná slovo ${w}?`,e,a,o:mix([a,...mix([...ABC].filter(c=>c!==a)).slice(0,2)]),key:''})),
+ hlaska:()=>mix(HL).slice(0,8).map(([e,w,a])=>({pre:1,word:w,t:`Na jakou hlásku začíná slovo ${w}?`,e,a,o:mix([a,...mix([...ABC].filter(c=>c!==a)).slice(0,2)]),key:''})),
  pocitej:()=>{const ns=mix([1,2,3,4,5,6,7,8,9,10]).slice(0,8);return ns.map(n=>{const o=new Set([n]);while(o.size<3){const x=n+[-2,-1,1,2][Math.random()*4|0];if(x>=1&&x<=10)o.add(x)}return{pre:1,w:1,t:'Kolik vagonků veze lokomotiva?',e:Array.from({length:n},(_,i)=>wagon(i,0)).join('')+LOCO[0],a:String(n),o:mix([...o].map(String)),key:''}})},
  barvy:()=>Array.from({length:8},(_,i)=>{const c=COL[i%COL.length],a=mix(c[1])[0],ot=mix(COL.filter(x=>x!==c)).slice(0,3).map(x=>mix(x[1])[0]);return{pre:1,t:`Najdi něco ${c[0]}.`,e:'',a,o:mix([a,...ot]),key:''}}).sort(()=>Math.random()-.5),
+ obtahuj:()=>mix(HL.filter(x=>'AEIOUBDHJKLMNPRSTVZC'.includes(x[2]))).filter((x,i,a)=>a.findIndex(y=>y[2]===x[2])===i).slice(0,6).map(([e,w,L])=>({pre:1,trace:1,L,e,word:w,t:`Obtáhni prstem písmeno ${L}. ${L} jako ${w}.`,key:''})),
  nepatri:()=>Array.from({length:8},()=>{const c=mix(CAT),a=mix(c[1])[0];return{pre:1,t:'Co sem nepatří?',e:'',a,o:mix([...mix(c[0]).slice(0,3),a]),key:''}})
 };
 function pick(list,key,n){const m=mix(list),h=m.filter(x=>D.hard[key(x)]).slice(0,3);return mix([...h,...m.filter(x=>!h.includes(x)).slice(0,n-h.length)])}
@@ -366,7 +369,9 @@ function draw(){
  }else if(S.read){
   h=`${ask('Přečti slovo nahlas. Pak ho složíš zpaměti.')}<p class="word rd">${word(q.s)}</p><div class="act"><button class="go" data-a="read">Mám přečteno</button></div>`;
  }else{
-  if(S.mode==='sloz'||S.mode==='pismena'){const L=S.mode==='pismena';
+  if(q.trace){
+   h=`<p class="ask">${esc(q.t)}<button class="spk" data-a="say" aria-label="Přečíst zadání">🔊</button></p><div class="trw"><span class="tre">${q.e}</span><canvas id="tc" class="${S.done?'ok':''}"></canvas></div>${S.done?'':'<div class="act"><button data-a="tclr">Smazat</button><button class="go" data-a="tok">Hotovo</button></div>'}`;
+  }else if(S.mode==='sloz'||S.mode==='pismena'){const L=S.mode==='pismena';
    h=`${ask(L?'Co je na obrázku? Slož slovo z písmen.':q.e?'Co je na obrázku? Slož slovo.':'Slož slovo, které jsi četl.')}${q.e?`<div class="pic">${q.e}</div>`:''}`;
    h+=S.done?`<p class="word rd">${word(q.y||q.s)}</p>`:`<div class="cars${L?' lt':''}">${q.s.map((_,k)=>k<S.put.length?`<button class="car rd ${!L&&D.col&&k%2?'b':''}" data-a="back" data-v="${k}" aria-label="Vrátit ${esc(q.s[S.put[k]])}">${esc(q.s[S.put[k]])}</button>`:'<div class="slot"></div>').join('')}</div><div class="cars${L?' lt':''}">${q.m.filter(i=>!S.put.includes(i)).map(i=>`<button class="car rd b" data-a="put" data-v="${i}">${esc(q.s[i])}</button>`).join('')}</div>`;
   }else{
@@ -376,8 +381,27 @@ function draw(){
   h+=`<p class="fb" role="status">${S.fb}</p><div class="act">${S.st&&!S.done?'<button data-a="again">Znovu příběh</button>':''}${S.done?`<button class="go" data-a="next">${S.i<S.q.length-1?'Dál':'Do cíle'}</button>`:''}</div>`;
  }
  $('panel').innerHTML=h;
+ if(q&&q.trace&&S.v==='play')trace(q);
  if(q&&q.pre&&S.v==='play'&&!S.done&&S.spoke!==S.i){S.spoke=S.i;say(q.t,300)}
 }
+let TC=null;
+function trace(q){const c=$('tc');if(!c)return;const W=Math.min(c.parentNode.clientWidth,340),r=devicePixelRatio||1;c.width=W*r;c.height=W*r;c.style.width=c.style.height=W+'px';
+ const x=c.getContext('2d');x.scale(r,r);const F=`700 ${W*.82}px Andika,Verdana,sans-serif`;
+ const glyph=(g,fill,lw,dash)=>{g.font=F;g.textAlign='center';g.textBaseline='middle';const y=W*.56;if(fill){g.fillStyle=fill;g.fillText(q.L,W/2,y)}if(lw){g.lineWidth=lw;g.lineJoin='round';g.setLineDash(dash||[]);g.strokeText(q.L,W/2,y)}};
+ const paint=()=>{x.clearRect(0,0,W,W);if(S.done){glyph(x,'#2c7a38');return}glyph(x,'rgba(128,140,170,.3)');x.strokeStyle='rgba(29,42,68,.7)';glyph(x,null,4,[3,10]);x.setLineDash([])};
+ document.fonts&&document.fonts.load(F).then(()=>{paint();TC.redraw()}).catch(()=>{});
+ TC={W,r,lines:[],paint,glyph,redraw(){paint();x.strokeStyle='#cf2e2a';x.lineWidth=W*.075;x.lineCap=x.lineJoin='round';for(const l of TC.lines){x.beginPath();l.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(l.length===1)x.lineTo(l[0][0]+.1,l[0][1]);x.stroke()}}};
+ paint();if(S.done)return;
+ const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let cur=null;
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);cur=[pt(e)];TC.lines.push(cur);TC.redraw()};
+ c.onpointermove=e=>{if(!cur)return;cur.push(pt(e));TC.redraw()};
+ c.onpointerup=c.onpointercancel=()=>{cur=null};}
+function tscore(){const{W,lines,glyph}=TC,n=200,k=n/W;const mk=()=>{const o=document.createElement('canvas');o.width=o.height=n;const g=o.getContext('2d');g.scale(k,k);return g};
+ const core=mk();glyph(core,'#000');const tol=mk();tol.strokeStyle='#000';glyph(tol,'#000',W*.16);const ink=mk();ink.strokeStyle='#000';ink.lineWidth=W*.075;ink.lineCap=ink.lineJoin='round';
+ for(const l of lines){ink.beginPath();l.forEach((p,i)=>i?ink.lineTo(p[0],p[1]):ink.moveTo(p[0],p[1]));if(l.length===1)ink.lineTo(l[0][0]+.1,l[0][1]);ink.stroke()}
+ const a=core.getImageData(0,0,n,n).data,b=tol.getImageData(0,0,n,n).data,d=ink.getImageData(0,0,n,n).data;let cn=0,cc=0,in_=0,out=0;
+ for(let i=3;i<a.length;i+=4){const I=d[i]>40;if(a[i]>40){cn++;if(I)cc++}if(I){if(b[i]>40)in_++;else out++}}
+ return{cov:cn?cc/cn:0,out:in_+out?out/(in_+out):1}}
 function wrong(){const q=S.q[S.i];snd('no');if(!S.err){S.err=true;if(q.key){D.hard[q.key]=Math.min(5,(D.hard[q.key]||0)+1);S.miss.push(q.key);save()}}}
 function right(){const q=S.q[S.i];S.done=true;snd('ok');if(!S.err){S.good++;if(D.hard[q.key]){if(--D.hard[q.key]<1)delete D.hard[q.key];save()}}S.fb=S.err?'Teď je to správně.':['Správně!','Výborně!','Přesně tak!'][S.i%3]}
 const A={
@@ -396,8 +420,10 @@ const A={
  rnext(){if(S.at<0)return;S.at++;if(S.at>=S.sy.length){S.time=Date.now()-S.t0;clearInterval(TI);finish();draw();scrollTo(0,0)}else{snd('tap');draw()}},read(){S.read=false;draw()},
  put(v){const q=S.q[S.i];S.put.push(+v);S.fb='';if(S.put.length===q.s.length){if(S.put.map(i=>q.s[i]).join('')===q.s.join(''))right();else{wrong();S.fb='Ještě ne. Přečti to nahlas a klepnutím vagon vrať.'}}else snd('tap');draw()},
  back(v){S.put.splice(+v,1);S.fb='';snd('tap');draw()},
- ans(v){const q=S.q[S.i];if(q.o[v]===q.a)right();else{wrong();S.bad.push(+v);S.fb=q.pre?'Zkus to ještě jednou.':'Zkus to přečíst ještě jednou.'}if(q.pre)say(S.fb,q.o[v]===q.a?900:500);draw()},
+ ans(v){const q=S.q[S.i];if(q.o[v]===q.a)right();else{wrong();S.bad.push(+v);S.fb=q.pre?'Zkus to ještě jednou.':'Zkus to přečíst ještě jednou.'}if(q.pre)say(q.o[v]===q.a&&q.word?`${S.fb} ${q.a} jako ${q.word}.`:S.fb,q.o[v]===q.a?900:500);draw()},
  say(){const q=S&&S.q[S.i];if(q&&q.t)say(q.t)},
+ tclr(){if(TC){TC.lines=[];TC.redraw()}},
+ tok(){const q=S.q[S.i];if(!TC||!TC.lines.length){S.fb='Nejdřív obtáhni písmeno prstem.';say(S.fb);$('panel').querySelector('.fb')?draw():draw();return}const r=tscore();if(r.cov>=.5&&r.out<=.3){right();say(`${S.fb} To je ${q.L}.`,900)}else{wrong();S.fb=r.cov<.5?'Obtáhni celé písmeno, jeď po tečkách.':'Drž se tečkované čáry.';say(S.fb,500);TC.lines=[]}draw()},
  prof(v){PR.cur=v;psave();useProf();document.body.classList.toggle('up',D.up);snd('tap');home();scrollTo(0,0)},
  pkind(v){const p=PR.list.find(x=>x.id===v);p.kind=p.kind==='pred'?'cte':'pred';psave();useProf();home()},
  next(){if(S.i<S.q.length-1){S.i++;fresh()}else{if(D.day!==today()){D.day=today();D.n=0}finish();if(PRE)say(S.up?'Máš novou lokomotivu!':'Skvělá jízda! Máš nový vagon.',2600)}draw();scrollTo(0,0)}
