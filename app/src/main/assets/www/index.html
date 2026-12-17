@@ -34,7 +34,12 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .modes button{text-align:left;padding:16px;min-height:118px;display:flex;flex-direction:column;gap:6px;border-radius:18px}
 .modes b{font-size:21px;line-height:1.1}.modes span{font:15px/1.35 Andika,Verdana,sans-serif}
-.lv{display:flex;gap:8px;margin:8px 0 22px}.lv button{flex:1;padding:8px 4px}
+.lv{display:flex;gap:8px;margin:8px 0 22px}.prof{margin:0 0 18px}.prof button{font-size:19px}
+body.pre .cte,body:not(.pre) .pre{display:none!important}
+.pe{display:flex;gap:8px;margin:6px 0;align-items:center}.pe input{flex:1;max-width:220px}
+.spk{margin-left:8px;padding:2px 10px;font-size:22px;vertical-align:middle}
+.opts.pre{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.pre.two{grid-template-columns:1fr 1fr}.opts.pre button{font-size:46px;min-height:92px}
+.cnt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0;margin:10px 0}.cnt svg{width:84px;height:auto}.lv button{flex:1;padding:8px 4px}
 [aria-pressed=true]{background:var(--blue)!important;color:light-dark(#fff,#0d1a33)}
 </style>
 <div class="scene">
@@ -50,16 +55,21 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 <svg style="position:absolute;bottom:0;left:0;width:100%;height:24px" aria-hidden="true"><defs><pattern id="tr" width="28" height="24" patternUnits="userSpaceOnUse"><path d="M4 8h12v9H4z" fill="light-dark(#7a4b2a,#6b4a34)"/><path d="M0 3h28v5H0z" fill="light-dark(#4a5468,#a9b4cc)"/></pattern></defs><rect width="100%" height="24" fill="url(#tr)"/></svg>
 </div>
 <div class="wrap">
-<h3>Jak těžké to má být?</h3>
-<div class="lv" id="lv"><button data-a="lv" data-v="1">Lehké</button><button data-a="lv" data-v="2">Střední</button><button data-a="lv" data-v="3">Těžké</button></div>
+<div class="lv prof" id="prof"></div>
+<h3 class="cte">Jak těžké to má být?</h3>
+<div class="lv cte" id="lv"><button data-a="lv" data-v="1">Lehké</button><button data-a="lv" data-v="2">Střední</button><button data-a="lv" data-v="3">Těžké</button></div>
 <h2>Kam pojedeme?</h2>
 <div class="modes">
-<button data-a="start" data-v="sloz"><b>Slož slovo</b><span>Seřaď vagony se slabikami.</span></button>
-<button data-a="start" data-v="pismena"><b>Slož z písmen</b><span>Co je na obrázku? Seřaď písmenka.</span></button>
-<button data-a="start" data-v="vyber"><b>Najdi slovo</b><span>Které slovo patří k obrázku?</span></button>
-<button data-a="start" data-v="veta"><b>Je to pravda?</b><span>Přečti větu a rozhodni.</span></button>
-<button data-a="start" data-v="pribeh"><b>Příběh</b><span>Čti větu po větě a odpověz.</span></button>
-<button data-a="start" data-v="zavod"><b>Slabikový závod</b><span>Přečti slabiky co nejrychleji.</span></button>
+<button class="pre" data-a="start" data-v="hlaska"><b>🔤 První hláska</b><span>Na jakou hlásku začíná obrázek?</span></button>
+<button class="pre" data-a="start" data-v="pocitej"><b>🔢 Počítej vagonky</b><span>Kolik vagonků veze lokomotiva?</span></button>
+<button class="pre" data-a="start" data-v="barvy"><b>🎨 Barvy</b><span>Najdi věc se správnou barvou.</span></button>
+<button class="pre" data-a="start" data-v="nepatri"><b>🧩 Co sem nepatří?</b><span>Jeden obrázek je navíc.</span></button>
+<button class="cte" data-a="start" data-v="sloz"><b>Slož slovo</b><span>Seřaď vagony se slabikami.</span></button>
+<button class="cte" data-a="start" data-v="pismena"><b>Slož z písmen</b><span>Co je na obrázku? Seřaď písmenka.</span></button>
+<button class="cte" data-a="start" data-v="vyber"><b>Najdi slovo</b><span>Které slovo patří k obrázku?</span></button>
+<button class="cte" data-a="start" data-v="veta"><b>Je to pravda?</b><span>Přečti větu a rozhodni.</span></button>
+<button class="cte" data-a="start" data-v="pribeh"><b>Příběh</b><span>Čti větu po větě a odpověz.</span></button>
+<button class="cte" data-a="start" data-v="zavod"><b>Slabikový závod</b><span>Přečti slabiky co nejrychleji.</span></button>
 <button data-a="garage"><b>Garáž</b><span>Tvoje lokomotivy, vagony a úspěchy. Poskládej si vlastní vlak.</span></button>
 </div>
 <style>
@@ -71,11 +81,14 @@ details h3{margin:20px 0 6px}
 .small{font-size:15px}
 </style>
 <details><summary>Pro rodiče</summary>
+<h3>Profily</h3>
+<p class="small">Každý profil má svůj vláček, garáž a pokrok. Předškolák dostane hry bez čtení se zadáním nahlas.</p>
+<div id="pedit"></div>
 <h3>Zobrazení a zvuk</h3>
 <div class="row"><button data-a="opt" data-v="col" id="o-col">Barevné slabiky</button><button data-a="opt" data-v="up" id="o-up">VELKÁ PÍSMENA</button><button data-a="opt" data-v="snd" id="o-snd">Zvuky</button></div>
-<h3>Vlastní slova</h3>
-<p class="small">Třeba ze slabikáře. Slabiky oddělte pomlčkou: ko-mi-ník. Objeví se ve cvičení Slož slovo.</p>
-<form class="row" id="own"><input id="neww" aria-label="Nové slovo po slabikách" placeholder="ko-mi-ník" autocomplete="off" autocapitalize="off" maxlength="40"><button class="go">Přidat</button></form>
+<h3 class="cte">Vlastní slova</h3>
+<p class="small cte">Třeba ze slabikáře. Slabiky oddělte pomlčkou: ko-mi-ník. Objeví se ve cvičení Slož slovo.</p>
+<form class="row cte" id="own"><input id="neww" aria-label="Nové slovo po slabikách" placeholder="ko-mi-ník" autocomplete="off" autocapitalize="off" maxlength="40"><button class="go">Přidat</button></form>
 <p class="small" id="msg" role="status"></p>
 <div class="row" id="ownlist" style="margin-top:8px"></div>
 <h3>Pokrok</h3>
@@ -172,11 +185,20 @@ const P=[[
 {n:"Raketa z krabice",t:["Adam dostal od sousedů obrovskou krabici od ledničky.","Vystřihl do ní kulatá okna a pomaloval ji stříbrnou barvou.","Na palubní desku použil víčka od lahví.","Jeho sestra Klára odpočítávala start od deseti do nuly.","Vtom zavolala maminka, že je večeře.","Adam zahlásil, že posádka přistane za pět minut."],q:[["Z čeho byla raketa?","z krabice","ze dřeva","z plechu"],["Co dělala Klára?","odpočítávala start","malovala okna","vařila večeři"],["Proč musela posádka přistát?","byla večeře","došlo palivo","začalo pršet"]]},
 {n:"Ztracené štěně",t:["Cestou ze školy uslyšela Jana tiché kňučení.","Pod lavičkou v parku se třáslo malé hnědé štěně.","Na obojku mělo přívěsek s telefonním číslem.","Jana na to číslo zavolala a za chvíli přiběhl starý pán.","Poděkoval jí a řekl, že mu štěně uteklo při procházce.","Od té doby může Jana štěně každou sobotu navštěvovat."],q:[["Kde se štěně schovávalo?","pod lavičkou","pod autem","v keři"],["Jak Jana našla majitele?","zavolala na číslo z obojku","zeptala se policisty","napsala dopis"],["Co teď Jana může dělat?","navštěvovat štěně","jezdit na koni","chodit do kina"]]}]];
 
-const $=i=>document.getElementById(i),KEY='cteci-vlacek-1';
+const $=i=>document.getElementById(i),PK='cteci-vlacek-profily';
+let PR={cur:'a',list:[{id:'a',name:'Starší',kind:'cte'},{id:'b',name:'Mladší',kind:'pred'}]};
+try{Object.assign(PR,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}
+const psave=()=>{try{localStorage.setItem(PK,JSON.stringify(PR))}catch(e){}};
+const prof=()=>PR.list.find(p=>p.id===PR.cur)||PR.list[0];
+let KEY='cteci-vlacek-1',PRE=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-let D={lv:1,col:true,up:false,snd:true,log:[],ach:{},best:{},own:[],hard:{},total:0,day:'',n:0,lastStory:'',top:{}},S=null,arm=0;
-try{Object.assign(D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const DEF=()=>({lv:1,col:true,up:false,snd:true,log:[],ach:{},best:{},own:[],hard:{},total:0,day:'',n:0,lastStory:'',top:{}});
+let D=DEF(),S=null,arm=0;
+function useProf(){const p=prof();PR.cur=p.id;KEY=p.id==='a'?'cteci-vlacek-1':'cteci-vlacek-'+p.id;PRE=p.kind==='pred';D=DEF();try{Object.assign(D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}}
+useProf();
+let TTS=null;setTimeout(()=>{try{const u=window.claude&&window.claude.use&&window.claude.use('tts');if(u)u.then(t=>{TTS=t}).catch(()=>{})}catch(e){}},0);
+function say(t,ms=0){setTimeout(()=>{try{if(window.VlacekTTS){window.VlacekTTS.speak(t);return}if(TTS)TTS.speak(t,{language:'cs'}).catch(()=>{})}catch(e){}},ms)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let AC,M;
@@ -206,7 +228,7 @@ const LOCO=[`<svg viewBox="0 0 170 100"><path d="M0 76h14v6H0z" fill="#232b3d"/>
 `<svg viewBox="0 0 170 100"><path d="M0 76h14v6H0z" fill="#232b3d"/><path d="M52 28l18-14 18 14M60 14h20" fill="none" stroke="#232b3d" stroke-width="3"/><path d="M14 26h124v6H14z" fill="#4a5468"/><path d="M10 32h128l28 30v18H10z" fill="#1d64b5"/><path d="M10 58h152v5H10z" fill="#fff"/><path d="M10 63h156v17H10z" fill="#134a8a"/><path d="M20 38h20v14H20zM48 38h20v14H48zM76 38h20v14H76z" fill="#ffe9a3"/><path d="M110 38h24l18 18h-42z" fill="#bfe3ff"/><circle cx="158" cy="71" r="5" fill="#ffe9a3" stroke="#232b3d" stroke-width="2"/>${wheel(30,13)}${wheel(60,13)}${wheel(106,13)}${wheel(136,13)}</svg>`,
 `<svg viewBox="0 0 170 100"><path d="M0 72h10v6H0z" fill="#232b3d"/>${wheel(30,10)}${wheel(54,10)}${wheel(112,10)}${wheel(136,10)}<path d="M8 30h96q46 0 62 40v8H8z" fill="#f4f6fb" stroke="#232b3d" stroke-width="2"/><path d="M8 56h146q6 0 9 6H8z" fill="#cf2e2a"/><path d="M8 72h158v6H8z" fill="#8a94a8"/><path d="M16 38h76v12H16z" fill="#2b3a5c"/><path d="M108 36q26 2 40 18h-40z" fill="#2b3a5c"/></svg>`,
 `<svg viewBox="0 0 170 100"><path d="M8 38l-8 12 8 12z" fill="#ff8a1f"/><path d="M8 44l-5 6 5 6z" fill="#ffd23e"/>${wheel(30,10)}${wheel(54,10)}${wheel(112,10)}${wheel(136,10)}<path d="M30 30l10-14h26l-6 14z" fill="#ffd23e" stroke="#232b3d" stroke-width="2"/><path d="M8 30h96q46 0 62 40v8H8z" fill="#6b3fb5" stroke="#232b3d" stroke-width="2"/><path d="M8 56h146q6 0 9 6H8z" fill="#ffd23e"/><path d="M8 72h158v6H8z" fill="#3d2470"/><path d="M16 38h76v12H16z" fill="#1e1440"/><path d="M108 36q26 2 40 18h-40z" fill="#1e1440"/><g fill="#fff"><circle cx="26" cy="42" r="1.6"/><circle cx="44" cy="47" r="1.6"/><circle cx="62" cy="41" r="1.6"/><circle cx="80" cy="46" r="1.6"/><circle cx="126" cy="46" r="1.6"/></g></svg>`];
-const MN={sloz:'Slož slovo',pismena:'Slož z písmen',vyber:'Najdi slovo',veta:'Je to pravda?',pribeh:'Příběh',zavod:'Slabikový závod'};
+const MN={hlaska:'První hláska',pocitej:'Počítej vagonky',barvy:'Barvy',nepatri:'Co sem nepatří?',sloz:'Slož slovo',pismena:'Slož z písmen',vyber:'Najdi slovo',veta:'Je to pravda?',pribeh:'Příběh',zavod:'Slabikový závod'};
 const LVN=['Lehké','Střední','Těžké'];
 const fmt=ms=>(ms/1000).toFixed(1).replace('.',',')+'\u00a0s';
 const SYL=[()=>{const r=[];for(const c of 'mlsptvndjbkzr')for(const v of 'aeiou')r.push(c+v);return r},
@@ -225,7 +247,7 @@ const AW=[['prvni','🎫','První jízda','Dokonči první jízdu.',()=>D.total>
 ['j100','🏆','Sto jízd','Dokonči 100 jízd.',()=>D.total>=100],
 ['bez','⭐','Bez chyby','Celou jízdu napoprvé správně.',()=>perfect()>=1],
 ['bez5','🌟','Pět jízd bez chyby','Pět jízd napoprvé správně.',()=>perfect()>=5],
-['hry','🧭','Všechny trasy','Vyzkoušej všech šest her.',()=>new Set(D.log.map(x=>x.m)).size>=6],
+['hry','🧭','Všechny trasy','Vyzkoušej všechny hry.',()=>new Set(D.log.map(x=>x.m)).size>=(PRE?4:6)],
 ['zav','⏱️','Závodník','Dokonči slabikový závod.',()=>D.log.some(x=>x.m==='zavod')],
 ['zav5','⚡','Rychlé oči','Dokonči 5 slabikových závodů.',()=>D.log.filter(x=>x.m==='zavod').length>=5],
 ['pr','📖','Čtenář příběhů','Přečti 5 příběhů.',()=>D.log.filter(x=>x.m==='pribeh').length>=5],
@@ -284,6 +306,9 @@ function finish(){if(D.day!==today()){D.day=today();D.n=0}const t0=tier(D.total)
  S.na=AW.filter(a=>!D.ach[a[0]]&&a[4]()).map(a=>(D.ach[a[0]]=today(),a[0]));if(S.up&&D.mine)D.mine.l=tier(D.total);save();snd(S.up?'big':'end')}
 function home(){
  $('home').hidden=false;$('play').hidden=$('garage').hidden=true;
+ document.body.classList.toggle('pre',PRE);
+ $('prof').innerHTML=PR.list.map(p=>`<button data-a="prof" data-v="${p.id}" aria-pressed="${p.id===PR.cur}">${p.kind==='pred'?'🧸':'📚'} ${esc(p.name)}</button>`).join('');
+ $('pedit').innerHTML=PR.list.map(p=>`<div class="pe"><input data-p="${p.id}" value="${esc(p.name)}" maxlength="20" aria-label="Jméno profilu"><button data-a="pkind" data-v="${p.id}">${p.kind==='pred'?'Předškolák':'Čte'}</button></div>`).join('');
  document.body.classList.toggle('up',D.up);
  const n=D.day===today()?D.n:0;
  $('count').textContent=D.total?`Dnes ${n} ${plural(n)}, celkem ${D.total}.`:'Za každou jízdu přibude vagon.';
@@ -299,9 +324,20 @@ function home(){
  $('prog').innerHTML=D.log.length?`<p>Celkem ${D.total} jízd za ${days} ${days===1?'den':days<5?'dny':'dní'}, teď ${s} ${s===1?'den':s>1&&s<5?'dny':'dní'} v řadě. Odznaky: ${AW.filter(a=>D.ach[a[0]]).length} z ${AW.length}.</p><p>Posledních 7 dní (počet jízd): ${w.join(' · ')}</p><ul style="margin:6px 0;padding-left:20px">${ms}</ul>`:'Zatím žádná zaznamenaná jízda. Po první jízdě se tu objeví přehled.'}
  $('hard').textContent=h.length?h.join(', '):'Zatím nic. Slova s chybou se ukážou tady.';
 }
+const HL='🐈 kočka K|🐕 pes P|⚽ míč M|🚗 auto A|🏠 dům D|🐟 ryba R|☀️ slunce S|🦁 lev L|🐑 ovce O|🐭 myš M|🍐 hruška H|🍎 jablko J|🚂 vlak V|🚜 traktor T|🐸 žába Ž|🍌 banán B|👃 nos N|👂 ucho U|🦓 zebra Z|🐄 kráva K|🐝 včela V|🦉 sova S|🐘 slon S|🍋 citron C|🐢 želva Ž|🌙 měsíc M|🎈 balonek B|🥕 mrkev M|🦊 liška L|🐻 medvěd M|🍓 jahoda J|🚀 raketa R|🐰 zajíc Z|🐷 prase P|✈️ letadlo L|🧦 ponožka P|🎁 dárek D|🦆 kachna K|🐔 slepice S|🌷 tulipán T|🍦 zmrzlina Z|🦅 orel O|🍉 meloun M|🐍 had H|🦔 ježek J|🥚 vejce V|🐞 beruška B|🎸 kytara K|🔑 klíč K|⭐ hvězda H|🚌 autobus A|🐯 tygr T|🦒 žirafa Ž|🦋 motýl M|🦷 zub Z|✋ ruka R|🌈 duha D|🔥 oheň O|🚲 kolo K|🐐 koza K|🦌 jelen J|🍄 houba H|🐳 velryba V|🥔 brambora B|🐜 mravenec M|🐺 vlk V|🍞 chleba C|🧅 cibule C|🦢 labuť L|🪁 drak D'.split('|').map(x=>x.split(' '));
+const ABC='ABCDHJKLMNOPRSTUVZŽ';
+const COL=[['červeného','🍎🍓🚒❤️🍅🌹🍒'],['žlutého','🍌🌻🐤⭐🍋🌽🧀'],['zeleného','🐸🥒🌲🥦🍀🥝🐢'],['modrého','🐳🫐💙💧🦋👖'],['oranžového','🥕🍊🎃🦊🏀🦁']].map(([n,s])=>[n,[...s.matchAll(/\p{Extended_Pictographic}\uFE0F?/gu)].map(m=>m[0])]);
+const CAT=[['🐶','🐱','🐮','🐷','🐴','🐑','🐔','🐰'],['🍎','🍐','🍌','🍓','🍒','🍇','🍊','🍉'],['🚗','🚌','🚂','🚜','🚲','✈️','🚀','🚒'],['👕','👖','🧦','🧢','👟','🧤','👗','🧣']];
+const PM={
+ hlaska:()=>mix(HL).slice(0,8).map(([e,w,a])=>({pre:1,t:`Na jakou hlásku začíná slovo ${w}?`,e,a,o:mix([a,...mix([...ABC].filter(c=>c!==a)).slice(0,2)]),key:''})),
+ pocitej:()=>{const ns=mix([1,2,3,4,5,6,7,8,9,10]).slice(0,8);return ns.map(n=>{const o=new Set([n]);while(o.size<3){const x=n+[-2,-1,1,2][Math.random()*4|0];if(x>=1&&x<=10)o.add(x)}return{pre:1,w:1,t:'Kolik vagonků veze lokomotiva?',e:Array.from({length:n},(_,i)=>wagon(i,0)).join('')+LOCO[0],a:String(n),o:mix([...o].map(String)),key:''}})},
+ barvy:()=>Array.from({length:8},(_,i)=>{const c=COL[i%COL.length],a=mix(c[1])[0],ot=mix(COL.filter(x=>x!==c)).slice(0,3).map(x=>mix(x[1])[0]);return{pre:1,t:`Najdi něco ${c[0]}.`,e:'',a,o:mix([a,...ot]),key:''}}).sort(()=>Math.random()-.5),
+ nepatri:()=>Array.from({length:8},()=>{const c=mix(CAT),a=mix(c[1])[0];return{pre:1,t:'Co sem nepatří?',e:'',a,o:mix([...mix(c[0]).slice(0,3),a]),key:''}})
+};
 function pick(list,key,n){const m=mix(list),h=m.filter(x=>D.hard[key(x)]).slice(0,3);return mix([...h,...m.filter(x=>!h.includes(x)).slice(0,n-h.length)])}
 function start(mode){
  const l=D.lv-1;let q;
+ if(PM[mode]){S={v:'play',mode,q:PM[mode](),i:0,good:0,miss:[],st:null};$('rail').innerHTML=loco();fresh();draw();scrollTo(0,0);snd('go');return}
  if(mode==='zavod'){const sy=mix(SYL[l]()).slice(0,12);S={v:'race',mode,sy,at:-1,q:sy,i:0,good:sy.length,miss:[],st:null};$('rail').innerHTML=loco();draw();scrollTo(0,0);snd('go');return}
  if(mode==='sloz'){const own=mix(D.own).slice(0,3).map(w=>({s:w.split('-')}));q=mix([...own,...pick(W[l],x=>x.s.join(''),8-own.length)]).map(w=>{let m=w.s.map((_,i)=>i),k=0;do m=mix(m);while(w.s.length>2&&m.map(i=>w.s[i]).join('')===w.s.join('')&&k++<20);return{...w,m,key:w.s.join('')}})}
  if(mode==='pismena')q=pick(W[l].filter(w=>w.e),x=>x.s.join(''),8).map(w=>{const a=w.s.join(''),s=a.match(/ch|./gi);let m=s.map((_,i)=>i),k=0;do m=mix(m);while(m.map(i=>s[i]).join('')===a&&k++<20);return{e:w.e,s,y:w.s,m,key:a}});
@@ -334,12 +370,13 @@ function draw(){
    h=`${ask(L?'Co je na obrázku? Slož slovo z písmen.':q.e?'Co je na obrázku? Slož slovo.':'Slož slovo, které jsi četl.')}${q.e?`<div class="pic">${q.e}</div>`:''}`;
    h+=S.done?`<p class="word rd">${word(q.y||q.s)}</p>`:`<div class="cars${L?' lt':''}">${q.s.map((_,k)=>k<S.put.length?`<button class="car rd ${!L&&D.col&&k%2?'b':''}" data-a="back" data-v="${k}" aria-label="Vrátit ${esc(q.s[S.put[k]])}">${esc(q.s[S.put[k]])}</button>`:'<div class="slot"></div>').join('')}</div><div class="cars${L?' lt':''}">${q.m.filter(i=>!S.put.includes(i)).map(i=>`<button class="car rd b" data-a="put" data-v="${i}">${esc(q.s[i])}</button>`).join('')}</div>`;
   }else{
-   h=S.mode==='vyber'?`${ask('Které slovo patří k obrázku?')}<div class="pic">${q.e}</div>`:`${ask(S.mode==='veta'?'Přečti větu nahlas. Je to pravda?':'Přečti otázku a odpověz podle příběhu.')}<p class="sent rd">${esc(q.t)}</p>`;
-   h+=`<div class="opts rd ${q.o.length===2?'two':''} ${S.st?'q':''}">${q.o.map((o,k)=>`<button data-a="ans" data-v="${k}" class="${S.done&&o===q.a?'ok':S.bad.includes(k)?'no':''}" ${S.done||S.bad.includes(k)?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+   h=q.pre?`<p class="ask">${esc(q.t)}<button class="spk" data-a="say" aria-label="Přečíst zadání">🔊</button></p>${q.w?`<div class="cnt">${q.e}</div>`:q.e?`<div class="pic">${q.e}</div>`:''}`:S.mode==='vyber'?`${ask('Které slovo patří k obrázku?')}<div class="pic">${q.e}</div>`:`${ask(S.mode==='veta'?'Přečti větu nahlas. Je to pravda?':'Přečti otázku a odpověz podle příběhu.')}<p class="sent rd">${esc(q.t)}</p>`;
+   h+=`<div class="opts rd ${q.o.length===2||q.o.length===4?'two':''} ${S.st?'q':''} ${q.pre?'pre':''}">${q.o.map((o,k)=>`<button data-a="ans" data-v="${k}" class="${S.done&&o===q.a?'ok':S.bad.includes(k)?'no':''}" ${S.done||S.bad.includes(k)?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
   }
   h+=`<p class="fb" role="status">${S.fb}</p><div class="act">${S.st&&!S.done?'<button data-a="again">Znovu příběh</button>':''}${S.done?`<button class="go" data-a="next">${S.i<S.q.length-1?'Dál':'Do cíle'}</button>`:''}</div>`;
  }
  $('panel').innerHTML=h;
+ if(q&&q.pre&&S.v==='play'&&!S.done&&S.spoke!==S.i){S.spoke=S.i;say(q.t,300)}
 }
 function wrong(){const q=S.q[S.i];snd('no');if(!S.err){S.err=true;if(q.key){D.hard[q.key]=Math.min(5,(D.hard[q.key]||0)+1);S.miss.push(q.key);save()}}}
 function right(){const q=S.q[S.i];S.done=true;snd('ok');if(!S.err){S.good++;if(D.hard[q.key]){if(--D.hard[q.key]<1)delete D.hard[q.key];save()}}S.fb=S.err?'Teď je to správně.':['Správně!','Výborně!','Přesně tak!'][S.i%3]}
@@ -359,9 +396,13 @@ const A={
  rnext(){if(S.at<0)return;S.at++;if(S.at>=S.sy.length){S.time=Date.now()-S.t0;clearInterval(TI);finish();draw();scrollTo(0,0)}else{snd('tap');draw()}},read(){S.read=false;draw()},
  put(v){const q=S.q[S.i];S.put.push(+v);S.fb='';if(S.put.length===q.s.length){if(S.put.map(i=>q.s[i]).join('')===q.s.join(''))right();else{wrong();S.fb='Ještě ne. Přečti to nahlas a klepnutím vagon vrať.'}}else snd('tap');draw()},
  back(v){S.put.splice(+v,1);S.fb='';snd('tap');draw()},
- ans(v){const q=S.q[S.i];if(q.o[v]===q.a)right();else{wrong();S.bad.push(+v);S.fb='Zkus to přečíst ještě jednou.'}draw()},
- next(){if(S.i<S.q.length-1){S.i++;fresh()}else{if(D.day!==today()){D.day=today();D.n=0}finish()}draw();scrollTo(0,0)}
+ ans(v){const q=S.q[S.i];if(q.o[v]===q.a)right();else{wrong();S.bad.push(+v);S.fb=q.pre?'Zkus to ještě jednou.':'Zkus to přečíst ještě jednou.'}if(q.pre)say(S.fb,q.o[v]===q.a?900:500);draw()},
+ say(){const q=S&&S.q[S.i];if(q&&q.t)say(q.t)},
+ prof(v){PR.cur=v;psave();useProf();document.body.classList.toggle('up',D.up);snd('tap');home();scrollTo(0,0)},
+ pkind(v){const p=PR.list.find(x=>x.id===v);p.kind=p.kind==='pred'?'cte':'pred';psave();useProf();home()},
+ next(){if(S.i<S.q.length-1){S.i++;fresh()}else{if(D.day!==today()){D.day=today();D.n=0}finish();if(PRE)say(S.up?'Máš novou lokomotivu!':'Skvělá jízda! Máš nový vagon.',2600)}draw();scrollTo(0,0)}
 };
+$('pedit').addEventListener('change',e=>{const p=PR.list.find(x=>x.id===e.target.dataset.p);if(!p)return;p.name=e.target.value.trim().slice(0,20)||p.name;psave();home()});
 document.addEventListener('click',e=>{try{audio()}catch(x){}const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
 $('own').addEventListener('submit',e=>{e.preventDefault();
  const p=$('neww').value.toLowerCase().split(/[-–\s]+/).filter(Boolean),w=p.join('-');

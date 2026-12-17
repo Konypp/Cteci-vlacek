@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private Updater updater;
+    private Speech speech;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -50,6 +51,8 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
 
         web.addJavascriptInterface(new Store(this), "VlacekStore");
+        speech = new Speech(this);
+        web.addJavascriptInterface(speech, "VlacekTTS");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -135,6 +138,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         web.onPause();
+        if (speech != null) speech.stop();
     }
 
     @Override
@@ -170,6 +174,7 @@ public class MainActivity extends Activity {
         if (web != null) {
             web.destroy();
         }
+        if (speech != null) speech.shutdown();
         super.onDestroy();
     }
 }
