@@ -200,7 +200,8 @@ let D=DEF(),S=null,arm=0;
 function useProf(){const p=prof();PR.cur=p.id;KEY=p.id==='a'?'cteci-vlacek-1':'cteci-vlacek-'+p.id;PRE=p.kind==='pred';D=DEF();try{Object.assign(D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}}
 useProf();
 let TTS=null;setTimeout(()=>{try{const u=window.claude&&window.claude.use&&window.claude.use('tts');if(u)u.then(t=>{TTS=t}).catch(()=>{})}catch(e){}},0);
-function say(t,ms=0){setTimeout(()=>{try{if(window.VlacekTTS){window.VlacekTTS.speak(t);return}if(TTS)TTS.speak(t,{language:'cs'}).catch(()=>{})}catch(e){}},ms)}
+let SID=0;const SCB={};window.__ttsDone=id=>{const f=SCB[id];delete SCB[id];if(f)f()};
+function say(t,ms=0,cb){setTimeout(()=>{let ok=0;const fin=()=>{if(ok)return;ok=1;if(cb)cb()};if(cb)setTimeout(fin,Math.max(4000,t.length*120));try{if(window.VlacekTTS){const id='s'+(++SID);SCB[id]=fin;window.VlacekTTS.speak(t,id);return}if(TTS){TTS.speak(t,{language:'cs'}).then(fin,fin);return}}catch(e){}fin()},ms)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let AC,M;
@@ -350,7 +351,7 @@ function start(mode){
  if(mode==='pribeh'){const c=P[l].filter(p=>p.n!==D.lastStory);const p=mix(c)[0];D.lastStory=p.n;save();st={n:p.n,t:p.t,at:0};q=p.q.map(([t,a,...d])=>({t,a,o:mix([a,...d]),key:''}))}
  S={v:'play',mode,q,i:0,good:0,miss:[],st};$('rail').innerHTML=loco();fresh();draw();scrollTo(0,0);snd('go');
 }
-function fresh(){const q=S.q[S.i];S.put=[];S.bad=[];S.err=false;S.done=false;S.fb='';S.read=!!(q&&q.s&&!q.e)}
+function fresh(){const q=S.q[S.i];S.wait=0;S.put=[];S.bad=[];S.err=false;S.done=false;S.fb='';S.read=!!(q&&q.s&&!q.e)}
 function draw(){
  $('home').hidden=$('garage').hidden=true;$('play').hidden=false;
  const all=S.q.length+(S.st?S.st.t.length:0),at=S.st?(S.st.at<S.st.t.length?S.st.at:S.st.t.length+S.i+(S.done?1:0)):S.i+(S.done?1:0);
@@ -378,7 +379,7 @@ function draw(){
    h=q.pre?`<p class="ask">${esc(q.t)}<button class="spk" data-a="say" aria-label="Přečíst zadání">🔊</button></p>${q.w?`<div class="cnt">${q.e}</div>`:q.e?`<div class="pic">${q.e}</div>`:''}`:S.mode==='vyber'?`${ask('Které slovo patří k obrázku?')}<div class="pic">${q.e}</div>`:`${ask(S.mode==='veta'?'Přečti větu nahlas. Je to pravda?':'Přečti otázku a odpověz podle příběhu.')}<p class="sent rd">${esc(q.t)}</p>`;
    h+=`<div class="opts rd ${q.o.length===2||q.o.length===4?'two':''} ${S.st?'q':''} ${q.pre?'pre':''}">${q.o.map((o,k)=>`<button data-a="ans" data-v="${k}" class="${S.done&&o===q.a?'ok':S.bad.includes(k)?'no':''}" ${S.done||S.bad.includes(k)?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
   }
-  h+=`<p class="fb" role="status">${S.fb}</p><div class="act">${S.st&&!S.done?'<button data-a="again">Znovu příběh</button>':''}${S.done?`<button class="go" data-a="next">${S.i<S.q.length-1?'Dál':'Do cíle'}</button>`:''}</div>`;
+  h+=`<p class="fb" role="status">${S.fb}</p><div class="act">${S.st&&!S.done?'<button data-a="again">Znovu příběh</button>':''}${S.done&&!S.wait?`<button class="go" data-a="next">${S.i<S.q.length-1?'Dál':'Do cíle'}</button>`:''}</div>`;
  }
  $('panel').innerHTML=h;
  if(q&&q.trace&&S.v==='play')trace(q);
@@ -420,10 +421,10 @@ const A={
  rnext(){if(S.at<0)return;S.at++;if(S.at>=S.sy.length){S.time=Date.now()-S.t0;clearInterval(TI);finish();draw();scrollTo(0,0)}else{snd('tap');draw()}},read(){S.read=false;draw()},
  put(v){const q=S.q[S.i];S.put.push(+v);S.fb='';if(S.put.length===q.s.length){if(S.put.map(i=>q.s[i]).join('')===q.s.join(''))right();else{wrong();S.fb='Ještě ne. Přečti to nahlas a klepnutím vagon vrať.'}}else snd('tap');draw()},
  back(v){S.put.splice(+v,1);S.fb='';snd('tap');draw()},
- ans(v){const q=S.q[S.i];if(q.o[v]===q.a)right();else{wrong();S.bad.push(+v);S.fb=q.pre?'Zkus to ještě jednou.':'Zkus to přečíst ještě jednou.'}if(q.pre)say(q.o[v]===q.a&&q.word?`${S.fb} ${q.a} jako ${q.word}.`:S.fb,q.o[v]===q.a?900:500);draw()},
+ ans(v){const q=S.q[S.i];if(q.o[v]===q.a)right();else{wrong();S.bad.push(+v);S.fb=q.pre?'Zkus to ještě jednou.':'Zkus to přečíst ještě jednou.'}if(q.pre){if(S.done){S.wait=1;say(q.word?`${S.fb} ${q.a} jako ${q.word}.`:S.fb,900,()=>{if(S&&S.q[S.i]===q&&S.wait){S.wait=0;draw()}})}else say(S.fb,500)}draw()},
  say(){const q=S&&S.q[S.i];if(q&&q.t)say(q.t)},
  tclr(){if(TC){TC.lines=[];TC.redraw()}},
- tok(){const q=S.q[S.i];if(!TC||!TC.lines.length){S.fb='Nejdřív obtáhni písmeno prstem.';say(S.fb);$('panel').querySelector('.fb')?draw():draw();return}const r=tscore();if(r.cov>=.5&&r.out<=.3){right();say(`${S.fb} To je ${q.L}.`,900)}else{wrong();S.fb=r.cov<.5?'Obtáhni celé písmeno, jeď po tečkách.':'Drž se tečkované čáry.';say(S.fb,500);TC.lines=[]}draw()},
+ tok(){const q=S.q[S.i];if(!TC||!TC.lines.length){S.fb='Nejdřív obtáhni písmeno prstem.';say(S.fb);$('panel').querySelector('.fb')?draw():draw();return}const r=tscore();if(r.cov>=.5&&r.out<=.3){right();S.wait=1;say(`${S.fb} To je ${q.L}.`,900,()=>{if(S&&S.q[S.i]===q&&S.wait){S.wait=0;draw()}})}else{wrong();S.fb=r.cov<.5?'Obtáhni celé písmeno, jeď po tečkách.':'Drž se tečkované čáry.';say(S.fb,500);TC.lines=[]}draw()},
  prof(v){PR.cur=v;psave();useProf();document.body.classList.toggle('up',D.up);snd('tap');home();scrollTo(0,0)},
  pkind(v){const p=PR.list.find(x=>x.id===v);p.kind=p.kind==='pred'?'cte':'pred';psave();useProf();home()},
  next(){if(S.i<S.q.length-1){S.i++;fresh()}else{if(D.day!==today()){D.day=today();D.n=0}finish();if(PRE)say(S.up?'Máš novou lokomotivu!':'Skvělá jízda! Máš nový vagon.',2600)}draw();scrollTo(0,0)}

@@ -51,7 +51,8 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
 
         web.addJavascriptInterface(new Store(this), "VlacekStore");
-        speech = new Speech(this);
+        speech = new Speech(this, id -> web.post(() -> web.evaluateJavascript(
+                "window.__ttsDone&&window.__ttsDone('" + id.replaceAll("[^a-z0-9]", "") + "')", null)));
         web.addJavascriptInterface(speech, "VlacekTTS");
 
         web.setWebViewClient(new WebViewClient() {
