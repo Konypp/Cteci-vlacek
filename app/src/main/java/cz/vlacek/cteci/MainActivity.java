@@ -49,10 +49,19 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
 
+        web.addJavascriptInterface(new Store(this), "VlacekStore");
+
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return loader.shouldInterceptRequest(request.getUrl());
+                Uri u = request.getUrl();
+                if (HOST.equals(u.getHost()) && "/assets/www/index.html".equals(u.getPath())) {
+                    try {
+                        return page();
+                    } catch (Exception ignored) {
+                    }
+                }
+                return loader.shouldInterceptRequest(u);
             }
 
             @Override
@@ -98,6 +107,22 @@ public class MainActivity extends Activity {
 
         updater = new Updater(this);
         updater.check();
+    }
+
+    /** index.html z assets se zálohou pokroku vloženou hned za <head>. */
+    private WebResourceResponse page() throws java.io.IOException {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        try (java.io.InputStream in = getAssets().open("www/index.html")) {
+            byte[] b = new byte[16384];
+            int n;
+            while ((n = in.read(b)) > 0) out.write(b, 0, n);
+        }
+        String html = out.toString("UTF-8");
+        int i = html.indexOf("<head>");
+        html = i < 0 ? Store.BOOT_JS + html
+                : html.substring(0, i + 6) + Store.BOOT_JS + html.substring(i + 6);
+        return new WebResourceResponse("text/html", "UTF-8",
+                new java.io.ByteArrayInputStream(html.getBytes("UTF-8")));
     }
 
     @Override
