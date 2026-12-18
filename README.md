@@ -36,4 +36,4 @@ Odkaz na Google Fonts v souboru nahraď `fonts/fonts.css`.
 
 ## Hlas
 
-Zadání pro předškoláka jsou předem nahraná v `www/zvuk/` (model XTTS-v2, hlas „Daisy Studious“, licence Coqui CPML jen pro nekomerční použití). Když nahrávka chybí, použije se hlas telefonu.
+Zadání pro předškoláka čte hlas telefonu (Android převod textu na řeč), v artefaktu hlas Claude.
